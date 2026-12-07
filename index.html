@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turno de noche</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <div id="escenario">
+    <canvas id="lienzo"></canvas>
+    <div id="panel-parametros" class="oculto"></div>
+    <div id="error" class="oculto"></div>
+  </div>
+
+  <!-- Scripts clásicos (sin módulos) para que funcione con doble clic. El orden importa. -->
+  <script src="js/config.js"></script>
+  <script src="js/mundo/mapa.js"></script>
+  <script src="js/mundo/colisiones.js"></script>
+  <script src="js/mundo/caminos.js"></script>
+  <script src="js/mundo/Moneda.js"></script>
+  <script src="js/jugador/Jugador.js"></script>
+
+  <!-- Guardia: percepción, estados, condiciones, tabla y máquina -->
+  <script src="js/guardia/Sensores.js"></script>
+  <script src="js/guardia/estados/Patrullar.js"></script>
+  <script src="js/guardia/estados/Sospechar.js"></script>
+  <script src="js/guardia/estados/Perseguir.js"></script>
+  <script src="js/guardia/estados/Atacar.js"></script>
+  <script src="js/guardia/estados/Buscar.js"></script>
+  <script src="js/guardia/estados/InvestigarRuido.js"></script>
+  <script src="js/guardia/condiciones.js"></script>
+  <script src="js/guardia/transiciones.js"></script>
+  <script src="js/guardia/MaquinaDeEstados.js"></script>
+  <script src="js/guardia/Guardia.js"></script>
+
+  <!-- Dibujo y vista de depuración -->
+  <script src="js/dibujo.js"></script>
+  <script src="js/depuracion/overlay.js"></script>
+  <script src="js/depuracion/diagrama.js"></script>
+  <script src="js/depuracion/registro.js"></script>
+  <script src="js/depuracion/panel.js"></script>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #0E1320;
+  overflow: hidden;
+}
+
+/* Escenario lógico de 1920 x 1080. main.js lo escala para llenar la ventana
+   manteniendo 16:9 (con bandas si la ventana tiene otra proporción). */
+#escenario {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 0 0;
+}
+
+#lienzo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  cursor: crosshair;
+}
+
+.oculto {
+  display: none !important;
+}
+
+/* Panel de parámetros (vista de depuración) */
+#panel-parametros {
+  position: absolute;
+  left: 1335px;
+  top: 730px;
+  width: 570px;
+  height: 335px;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  background: #121828;
+  border: 2px solid #2A3550;
+  color: #F3F0E8;
+  font: 20px system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+#panel-parametros h2 {
+  margin: 2px 0 6px;
+  font: bold 20px ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  color: #9AA3B8;
+}
+
+#panel-parametros .fila {
+  display: grid;
+  grid-template-columns: 205px 1fr 100px;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+}
+
+#panel-parametros .valor {
+  text-align: right;
+  color: #46C2D8;
+  font: bold 20px ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+}
+
+#panel-parametros input[type="range"] {
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  accent-color: #F2A93B;
+  cursor: pointer;
+}
+
+#panel-parametros button {
+  margin-top: 10px;
+  padding: 8px 22px;
+  font: bold 20px system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  color: #0E1320;
+  background: #F2A93B;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* Aviso de error en pantalla (por si algo falla en vivo) */
+#error {
+  position: absolute;
+  left: 40px;
+  top: 40px;
+  width: 1240px;
+  max-height: 1000px;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 24px;
+  background: #3A1518;
+  border: 3px solid #E5534B;
+  color: #F3F0E8;
+  font: 22px ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  white-space: pre-wrap;
+}
