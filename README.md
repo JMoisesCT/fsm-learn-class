@@ -22,6 +22,19 @@ Un intruso tiene que cruzar un museo de noche hasta la salida sin que lo atrape 
 
 El juego arranca con la vista de depuración apagada.
 
+### En el celular o la tablet
+
+Abre la página publicada (GitHub Pages) y pon el teléfono en **horizontal**; en vertical aparece un aviso para girarlo.
+
+| Gesto | Acción |
+|---|---|
+| Arrastrar el dedo (en cualquier parte) | Joystick: mover al intruso |
+| Toque corto sobre el mapa | Lanzar moneda a ese punto |
+| Botones VISTA / PAUSA / REINICIAR | Igual que V / P / R |
+| Botón PANTALLA | Pantalla completa (solo donde el navegador lo permite; el iPhone no) |
+
+Se puede usar un dedo para el joystick y otro para lanzar monedas a la vez. Los controles táctiles se activan solos en pantallas táctiles. En el celular el panel de deslizadores no se muestra: es para la laptop del docente.
+
 ## Mapa de archivos
 
 ```
@@ -30,6 +43,7 @@ index-solucion.html            plan B: igual, pero carga los dos archivos de sol
 css/estilos.css                estilos de la página y del panel de parámetros
 js/config.js                   espacio de nombres TN y TODOS los parámetros ajustables
 js/main.js                     bucle del juego, teclado, mouse, tamaño de pantalla
+js/tactil.js                   controles táctiles para celular (joystick, toque y botones)
 js/dibujo.js                   dibujo del juego "limpio" (mapa, personajes, moneda, carteles)
 
 js/mundo/mapa.js               el mapa como texto + consultas (¿es pared?, línea de vista)

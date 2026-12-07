@@ -32,9 +32,12 @@ TN.Moneda = Moneda;
 TN.sonido = {
   contexto: null,
   preparar: function () {
-    if (this.contexto) return;
-    const Contexto = window.AudioContext || window.webkitAudioContext;
-    if (Contexto) this.contexto = new Contexto();
+    if (!this.contexto) {
+      const Contexto = window.AudioContext || window.webkitAudioContext;
+      if (Contexto) this.contexto = new Contexto();
+    }
+    // En el celular el audio puede quedar en pausa hasta que se toca la pantalla.
+    if (this.contexto && this.contexto.state === 'suspended') this.contexto.resume().catch(function () {});
   },
   moneda: function () {
     const ctx = this.contexto;

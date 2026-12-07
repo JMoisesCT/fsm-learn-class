@@ -26,49 +26,78 @@ TN.reiniciar = function () {
 // ---------- Entrada ----------
 const teclasApretadas = {};
 
-function direccionDeTeclas() {
+// Dirección pedida por el teclado o, en el celular, por el joystick táctil.
+function direccionDeMovimiento() {
   const t = teclasApretadas;
-  return {
-    x: (t.KeyD || t.ArrowRight ? 1 : 0) - (t.KeyA || t.ArrowLeft ? 1 : 0),
-    y: (t.KeyS || t.ArrowDown ? 1 : 0) - (t.KeyW || t.ArrowUp ? 1 : 0)
-  };
+  const x = (t.KeyD || t.ArrowRight ? 1 : 0) - (t.KeyA || t.ArrowLeft ? 1 : 0);
+  const y = (t.KeyS || t.ArrowDown ? 1 : 0) - (t.KeyW || t.ArrowUp ? 1 : 0);
+  if (x === 0 && y === 0) return TN.tactil.direccion;
+  return { x: x, y: y };
 }
+
+// Acciones que se piden con el teclado o con los botones táctiles.
+TN.alternarDepuracion = function () {
+  TN.juego.depuracion = !TN.juego.depuracion;
+  TN.panel.mostrar(TN.juego.depuracion && !TN.tactil.activo);   // en el celular, sin deslizadores
+};
+
+TN.alternarPausa = function () {
+  if (TN.juego.estado === 'jugando') TN.juego.pausa = !TN.juego.pausa;
+};
+
+TN.alternarPantallaCompleta = function () {
+  const promesa = document.fullscreenElement
+    ? document.exitFullscreen()
+    : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+  if (!promesa || !promesa.then) return;
+  promesa.then(function () {
+    // En Android, además, intenta fijar la pantalla en horizontal.
+    if (document.fullscreenElement && screen.orientation && screen.orientation.lock) {
+      screen.orientation.lock('landscape').catch(function () {});
+    }
+  }).catch(function () {});
+};
+
+// Lanza una moneda desde el jugador hasta (px, py), en píxeles de la pantalla lógica.
+TN.lanzarMoneda = function (px, py) {
+  const juego = TN.juego;
+  if (juego.pausa || juego.estado !== 'jugando' || juego.error) return;
+  if (px < 0 || py < 0 || px >= TN.pantalla.anchoMapa || py >= TN.pantalla.alto) return;  // fuera del mapa
+  TN.sonido.preparar();
+  const j = juego.jugador, k = TN.pantalla.celda;
+  juego.monedas.push(new TN.Moneda(j.x, j.y, px / k, py / k));
+  if (juego.monedas.length > 6) juego.monedas.shift();
+};
 
 window.addEventListener('keydown', function (e) {
   if (e.code.indexOf('Arrow') === 0 || e.code === 'Space') e.preventDefault();
   teclasApretadas[e.code] = true;
   if (e.repeat) return;
-  const juego = TN.juego;
-  if (e.code === 'KeyV') { juego.depuracion = !juego.depuracion; TN.panel.mostrar(juego.depuracion); }
-  if (e.code === 'KeyP' && juego.estado === 'jugando') juego.pausa = !juego.pausa;
+  if (e.code === 'KeyV') TN.alternarDepuracion();
+  if (e.code === 'KeyP') TN.alternarPausa();
   if (e.code === 'KeyR') TN.reiniciar();
-  if (e.code === 'KeyF') alternarPantallaCompleta();
+  if (e.code === 'KeyF') TN.alternarPantallaCompleta();
 });
 window.addEventListener('keyup', function (e) { teclasApretadas[e.code] = false; });
 window.addEventListener('blur', function () {
   Object.keys(teclasApretadas).forEach(function (k) { teclasApretadas[k] = false; });
 });
 
-function alternarPantallaCompleta() {
-  const promesa = document.fullscreenElement
-    ? document.exitFullscreen()
-    : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
-  if (promesa && promesa.catch) promesa.catch(function () {});
-}
-
-// Clic: lanzar una moneda al punto del mapa donde se hizo clic.
+// Pasa una posición de la ventana a píxeles de la pantalla lógica (1920 x 1080).
 const lienzo = document.getElementById('lienzo');
-lienzo.addEventListener('pointerdown', function (e) {
-  const juego = TN.juego;
-  if (e.button !== 0 || juego.pausa || juego.estado !== 'jugando' || juego.error) return;
+TN.aPantallaLogica = function (clienteX, clienteY) {
   const caja = lienzo.getBoundingClientRect();
-  const px = (e.clientX - caja.left) / caja.width * TN.pantalla.ancho;
-  const py = (e.clientY - caja.top) / caja.height * TN.pantalla.alto;
-  if (px >= TN.pantalla.anchoMapa) return;           // clic sobre el panel lateral
-  TN.sonido.preparar();
-  const j = juego.jugador, k = TN.pantalla.celda;
-  juego.monedas.push(new TN.Moneda(j.x, j.y, px / k, py / k));
-  if (juego.monedas.length > 6) juego.monedas.shift();
+  return {
+    x: (clienteX - caja.left) / caja.width * TN.pantalla.ancho,
+    y: (clienteY - caja.top) / caja.height * TN.pantalla.alto
+  };
+};
+
+// Clic del mouse: lanzar una moneda. (Los toques los maneja tactil.js.)
+lienzo.addEventListener('pointerdown', function (e) {
+  if (e.pointerType === 'touch' || e.button !== 0) return;
+  const p = TN.aPantallaLogica(e.clientX, e.clientY);
+  TN.lanzarMoneda(p.x, p.y);
 });
 
 // ---------- Tamaño: 16:9 que se adapta a la ventana ----------
@@ -94,7 +123,7 @@ function actualizar(dt) {
   TN.reloj += dt;
   juego.tiempo += dt;
 
-  juego.jugador.actualizar(dt, direccionDeTeclas());
+  juego.jugador.actualizar(dt, direccionDeMovimiento());
   juego.monedas.forEach(function (moneda) {
     if (moneda.actualizar(dt)) {                      // cayó: evento de ruido
       TN.sonido.moneda();
@@ -122,10 +151,12 @@ function dibujar() {
 
   if (juego.depuracion) TN.overlay.dibujarPanel(ctx, g.maquina);
   else TN.dibujo.panelLimpio(ctx);
+  TN.tactil.dibujar(ctx);                                // joystick (solo si se está usando)
 
-  if (juego.estado === 'atrapado') TN.dibujo.cartel(ctx, 'ATRAPADO', 'Pulsa R para reiniciar', c.alerta);
-  else if (juego.estado === 'escapaste') TN.dibujo.cartel(ctx, 'ESCAPASTE', 'Pulsa R para jugar otra vez', c.calma);
-  else if (juego.pausa) TN.dibujo.cartel(ctx, 'PAUSA', 'Pulsa P para continuar', c.texto);
+  const t = TN.tactil.activo;
+  if (juego.estado === 'atrapado') TN.dibujo.cartel(ctx, 'ATRAPADO', t ? 'Toca REINICIAR' : 'Pulsa R para reiniciar', c.alerta);
+  else if (juego.estado === 'escapaste') TN.dibujo.cartel(ctx, 'ESCAPASTE', t ? 'Toca REINICIAR para jugar otra vez' : 'Pulsa R para jugar otra vez', c.calma);
+  else if (juego.pausa) TN.dibujo.cartel(ctx, 'PAUSA', t ? 'Toca PAUSA para continuar' : 'Pulsa P para continuar', c.texto);
 }
 
 // Si algo falla (por ejemplo, durante el reto en vivo), se avisa en pantalla
@@ -159,6 +190,7 @@ function bucle(ahora) {
 // ---------- Arranque ----------
 ajustarTamano();
 TN.panel.crear();
+TN.tactil.iniciar(lienzo);
 try {
   if (TN.erroresDeCarga.length > 0) throw new Error(TN.erroresDeCarga[0]);
   TN.reiniciar();

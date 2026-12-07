@@ -170,7 +170,11 @@ TN.dibujo = {
     ctx.fillText('Llega a la SALIDA sin que', x, 150);
     ctx.fillText('el guardia te atrape.', x, 186);
 
-    const controles = [
+    const controles = TN.tactil.activo ? [
+      ['Arrastra', 'moverse'],
+      ['Toca', 'lanzar moneda'],
+      ['VISTA', 'vista de depuración']
+    ] : [
       ['WASD / flechas', 'moverse'],
       ['Clic', 'lanzar moneda'],
       ['V', 'vista de depuración'],
@@ -198,8 +202,8 @@ TN.dibujo = {
 
     ctx.fillStyle = c.textoTenue;
     ctx.font = '24px ' + TN.fuentes.sans;
-    ctx.fillText('Pulsa V para ver qué piensa', x, 930);
-    ctx.fillText('el guardia.', x, 964);
+    ctx.fillText(TN.tactil.activo ? 'Toca VISTA para ver qué piensa' : 'Pulsa V para ver qué piensa', x, 950);
+    ctx.fillText('el guardia.', x, 984);
   },
 
   // Cartel grande en el centro del mapa (Atrapado, Escapaste, Pausa).
