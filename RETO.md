@@ -81,3 +81,22 @@ Guarda, recarga con F5, pulsa V, lanza la moneda y ponte a la vista del guardia 
 - **Aviso rojo "Fila ignorada…" en el panel del diagrama:** el nombre del estado o de la condición está mal escrito en `transiciones.js`. Deben ser exactamente `'InvestigarRuido'`, `C.oyeUnRuido` y `C.llegoYNoEncontroNada`. El juego sigue funcionando sin esa fila.
 - **El guardia oye la moneda pero no se mueve:** revisa que `entrar` tenga `guardia.irA(guardia.sensores.ruido);`.
 - **Plan B:** cambia a la pestaña de **`index-solucion.html`**. Es el mismo juego con el reto ya resuelto (carga `solucion/InvestigarRuido.js` y `solucion/transiciones.js`).
+
+---
+
+# Alternativa sin código: `index-sin-codigo.html` (1 minuto)
+
+Sirve si no quieres escribir código frente al jurado, o como demostración rápida antes del reto. En esta página **el comportamiento de "Investigar ruido" ya está escrito**; lo que agregas en vivo son las **flechas** (filas de la tabla), con menús.
+
+1. Abre `index-sin-codigo.html` y pulsa **V**. Abajo a la derecha aparece **EDITOR DE LA TABLA** (el botón "Parámetros" cambia a los deslizadores y "Editor de la tabla" vuelve).
+2. Lanza una moneda cerca del guardia: **no reacciona**, porque la tabla tiene solo las 8 filas base.
+3. Los menús ya muestran la primera fila sugerida: **De** `Patrullar`, **Condición** `oye un ruido`, **A** `Investigar ruido`. Pulsa **Agregar fila**: aparece el nodo **INVESTIGAR RUIDO** en el diagrama.
+4. Los menús pasan solos a la segunda fila: `Investigar ruido` / `llegó y no encontró nada` / `Patrullar`. Pulsa **Agregar fila**.
+5. Lanza la moneda: el guardia investiga y vuelve. El registro muestra las dos transiciones nuevas.
+6. Opcional: la tercera sugerencia es `Investigar ruido` / `ve algo a lo lejos` / `Sospechar`.
+
+> **Decir:** "El comportamiento ya existía, pero el guardia no lo usaba: nadie le había dicho *cuándo*. Las transiciones son datos: agregué dos filas a la tabla y la máquina, y el diagrama, las usaron al instante, sin recompilar ni recargar."
+
+- **Quitar última** deshace la última fila agregada (las 8 filas base no se pueden quitar).
+- **R** reinicia la partida y **conserva** las filas agregadas; **F5** recarga la página y vuelve a las 8 filas base.
+- El editor rechaza filas repetidas y filas con el mismo estado en De y A.

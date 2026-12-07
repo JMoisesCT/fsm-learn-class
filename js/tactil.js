@@ -27,6 +27,7 @@ TN.tactil = {
     this.activo = true;
     this.botones.classList.remove('oculto');
     TN.panel.mostrar(false);    // los deslizadores son para la laptop del docente
+    if (TN.editor) TN.editor.mostrar(false);
   },
 
   apoyar: function (e, lienzo) {

@@ -39,6 +39,7 @@ function direccionDeMovimiento() {
 TN.alternarDepuracion = function () {
   TN.juego.depuracion = !TN.juego.depuracion;
   TN.panel.mostrar(TN.juego.depuracion && !TN.tactil.activo);   // en el celular, sin deslizadores
+  if (TN.editor) TN.editor.mostrar(TN.juego.depuracion);         // solo en index-sin-codigo.html
 };
 
 TN.alternarPausa = function () {
@@ -190,6 +191,7 @@ function bucle(ahora) {
 // ---------- Arranque ----------
 ajustarTamano();
 TN.panel.crear();
+if (TN.editor) TN.editor.crear();
 TN.tactil.iniciar(lienzo);
 try {
   if (TN.erroresDeCarga.length > 0) throw new Error(TN.erroresDeCarga[0]);

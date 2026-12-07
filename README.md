@@ -8,6 +8,7 @@ Un intruso tiene que cruzar un museo de noche hasta la salida sin que lo atrape 
 
 - **Doble clic en `index.html`.** No hace falta servidor, internet ni instalar nada. Funciona en cualquier navegador moderno (Chrome, Edge o Firefox).
 - **`index-solucion.html`** es el plan B del reto en vivo: el mismo juego con el sexto estado ("Investigar ruido") ya terminado.
+- **`index-sin-codigo.html`** es la versión para mostrar el reto **sin escribir código**: el comportamiento ya está escrito y, con la vista V, un editor permite agregar las filas de la tabla con menús. Ver el final de `RETO.md`.
 
 ## Controles
 
@@ -40,6 +41,7 @@ Se puede usar un dedo para el joystick y otro para lanzar monedas a la vez. Los 
 ```
 index.html                     versión base (la del reto en vivo)
 index-solucion.html            plan B: igual, pero carga los dos archivos de solucion/
+index-sin-codigo.html          reto sin código: estado ya escrito + editor de la tabla con menús
 css/estilos.css                estilos de la página y del panel de parámetros
 js/config.js                   espacio de nombres TN y TODOS los parámetros ajustables
 js/main.js                     bucle del juego, teclado, mouse, tamaño de pantalla
@@ -63,6 +65,7 @@ js/depuracion/overlay.js       cono, camino, etiqueta de estado y medidores sobr
 js/depuracion/diagrama.js      diagrama de la FSM, generado a partir de transiciones.js
 js/depuracion/registro.js      últimas cinco transiciones
 js/depuracion/panel.js         deslizadores de parámetros y botón "Restablecer"
+js/depuracion/editor.js        editor de la tabla (solo en index-sin-codigo.html)
 
 solucion/InvestigarRuido.js    estado del reto, terminado
 solucion/transiciones.js       tabla con las filas del reto agregadas

@@ -206,6 +206,36 @@ function probarReto(TN, nombre) {
   }
 }
 
+// ---------------- Sin código: el editor agrega filas en vivo ----------------
+function probarEditor(TN) {
+  console.log('\n[sin código] El editor de la tabla agrega filas en vivo');
+  const g = nuevoGuardia(TN), s = g.sensores;
+  TN.juego = { guardia: g };
+  comprobar(TN.transiciones.length === 8, 'empieza con las 8 filas base');
+  s.ruido = { x: 6.5, y: 2.5 }; paso(TN, g, 1 / 60);
+  comprobar(g.maquina.estadoActual === 'Patrullar', 'antes de editar, la moneda no provoca reacción');
+
+  comprobar(TN.editor.agregarFila('Patrullar', 'Patrullar', 'Patrullar') !== null, 'rechaza una fila con De = A');
+  comprobar(TN.editor.agregarFila('Patrullar', 'veAlgoALoLejos', 'Sospechar') !== null, 'rechaza una fila repetida');
+  comprobar(TN.editor.agregarFila('Patrullar', 'oyeUnRuido', 'InvestigarRuido') === null, 'agrega Patrullar -> InvestigarRuido');
+  comprobar(TN.editor.agregarFila('InvestigarRuido', 'llegoYNoEncontroNada', 'Patrullar') === null, 'agrega InvestigarRuido -> Patrullar');
+  comprobar(TN.transiciones.length === 10 && g.maquina.transiciones.length === 10, 'la tabla y la máquina en curso tienen 10 filas');
+  comprobar(TN.transiciones[8].etiqueta === 'oye un ruido' && TN.transiciones[9].etiqueta === 'llegó y no encontró nada',
+    'etiquetas: "' + TN.transiciones[8].etiqueta + '" y "' + TN.transiciones[9].etiqueta + '"');
+
+  esperarTransicion(TN, g, 'Patrullar', 'InvestigarRuido', 'oye un ruido');   // s.ruido sigue puesto
+  s.ruido = null;
+  let t = 0;
+  while (g.maquina.estadoActual === 'InvestigarRuido' && t < 30) { paso(TN, g, 1 / 60); t += 1 / 60; }
+  const e = ultima(g);
+  comprobar(e.de === 'InvestigarRuido' && e.a === 'Patrullar', 'investiga y vuelve a patrullar (' + t.toFixed(1) + ' s)');
+
+  comprobar(TN.editor.quitarUltima() === null && TN.transiciones.length === 9 && g.maquina.transiciones.length === 9,
+    '"Quitar última" saca la fila de la tabla y de la máquina');
+  TN.editor.quitarUltima();
+  comprobar(TN.editor.quitarUltima() !== null && TN.transiciones.length === 8, 'no quita las 8 filas base');
+}
+
 // ---------------- Archivos de estado: menos de 40 líneas ----------------
 function probarLargoDeEstados(carpetas) {
   console.log('\n[archivos] Cada estado tiene menos de 40 líneas y solo entrar/actualizar/salir');
@@ -222,6 +252,8 @@ function probarLargoDeEstados(carpetas) {
 probarOchoTransiciones(cargarJuego(RAIZ, 'index.html'), 'base');
 probarBaseSinReaccion(cargarJuego(RAIZ, 'index.html'));
 probarReto(cargarJuego(RAIZ, 'index-solucion.html'), 'solución');
+
+probarEditor(cargarJuego(RAIZ, 'index-sin-codigo.html'));
 
 const iReto = process.argv.indexOf('--reto');
 if (iReto > 0) {
